@@ -14,7 +14,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',  // Tambahkan role
+        'role',
     ];
 
     protected $hidden = [
@@ -30,19 +30,33 @@ class User extends Authenticatable
         ];
     }
 
-    // Cek role user
-    public function isAdmin()
+    public function isAdmin(): bool
     {
         return $this->role === 'admin';
     }
 
-    public function isDosen()
+    public function isDosen(): bool
     {
         return $this->role === 'dosen';
     }
 
-    public function isMahasiswa()
+    public function isMahasiswa(): bool
     {
         return $this->role === 'mahasiswa';
+    }
+
+    public function dosenProfile()
+    {
+        return $this->hasOne(Dosen::class);
+    }
+
+    public function mahasiswaProfile()
+    {
+        return $this->hasOne(Mahasiswa::class, 'email', 'email');
+    }
+
+    public function mataKuliahs()
+    {
+        return $this->hasMany(MataKuliah::class, 'user_id');
     }
 }

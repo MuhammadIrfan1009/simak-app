@@ -2,100 +2,83 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Rekap Nilai — {{ $mahasiswa->nama }}</title>
+    <title>KHS — {{ $mahasiswa->nama }}</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; font-size: 12px; color: #1a1a1a; }
-
-        .header {
-            text-align: center;
-            border-bottom: 3px solid #0D9488;
-            padding-bottom: 14px;
-            margin-bottom: 24px;
-        }
-        .header h1 { font-size: 16px; color: #0D9488; margin-bottom: 4px; }
-        .header p  { font-size: 11px; color: #555; }
-
-        .info { margin-bottom: 20px; }
-        .info p { margin: 4px 0; }
-
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-        th, td { padding: 7px 8px; text-align: left; border: 1px solid #ddd; }
-        th { background-color: #0D9488; color: #fff; font-size: 11px; }
-        td { font-size: 11px; }
+        body { font-family: Arial, sans-serif; font-size: 11px; color: #1e293b; padding: 16px; }
+        .header { text-align: center; border-bottom: 3px solid #4F46E5; padding-bottom: 12px; margin-bottom: 18px; }
+        .header h1 { font-size: 16px; color: #4F46E5; margin-bottom: 3px; }
+        .header p { font-size: 11px; color: #64748b; }
+        .info { width: 100%; margin-bottom: 16px; }
+        .info td { padding: 3px 4px; }
+        table.nilai { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+        table.nilai th, table.nilai td { padding: 7px 6px; border: 1px solid #cbd5e1; }
+        table.nilai th { background-color: #4F46E5; color: #fff; font-size: 10px; text-transform: uppercase; }
         td.center { text-align: center; }
-
-        .summary {
-            background-color: #f4f4f4;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 12px 16px;
-            margin-bottom: 32px;
-        }
+        .summary { background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; margin-bottom: 24px; }
         .summary p { margin: 4px 0; }
-
-        .footer { text-align: right; font-size: 11px; color: #555; }
+        .footer { text-align: right; font-size: 10px; color: #64748b; }
     </style>
 </head>
 <body>
-
     <div class="header">
-        <h1>REKAP NILAI AKADEMIK</h1>
-        <p>Universitas Sriwijaya</p>
+        <h1>KARTU HASIL STUDI (KHS)</h1>
+        <p>Sistem Informasi Manajemen Akademik (SIMAK) · Semester {{ $semester ?? '-' }}</p>
     </div>
 
-    <div class="info">
-        <p><strong>Nama Mahasiswa :</strong> {{ $mahasiswa->nama }}</p>
-        <p><strong>NIM             :</strong> {{ $mahasiswa->nim }}</p>
-        <p><strong>Jurusan         :</strong> {{ $mahasiswa->jurusan }}</p>
-        <p><strong>Tanggal Cetak   :</strong> {{ now()->translatedFormat('d F Y H:i') }}</p>
-    </div>
+    <table class="info">
+        <tr>
+            <td><strong>Nama Mahasiswa:</strong> {{ $mahasiswa->nama }}</td>
+            <td><strong>NIM:</strong> {{ $mahasiswa->nim }}</td>
+        </tr>
+        <tr>
+            <td><strong>Program Studi:</strong> {{ $mahasiswa->jurusan }}</td>
+            <td><strong>Angkatan:</strong> {{ $mahasiswa->angkatan }}</td>
+        </tr>
+    </table>
 
-    <table>
+    <table class="nilai">
         <thead>
             <tr>
-                <th>No</th>
+                <th class="center">No</th>
                 <th>Kode MK</th>
                 <th>Nama Mata Kuliah</th>
-                <th>SKS</th>
-                <th>Indeks</th>
-                <th>Tugas</th>
-                <th>UTS</th>
-                <th>UAS</th>
-                <th>Nilai Akhir</th>
-                <th>Grade</th>
+                <th class="center">SKS</th>
+                <th class="center">Tugas</th>
+                <th class="center">UTS</th>
+                <th class="center">UAS</th>
+                <th class="center">Akhir</th>
+                <th class="center">Grade</th>
+                <th class="center">Indeks</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($nilais as $i => $nilai)
                 <tr>
                     <td class="center">{{ $i + 1 }}</td>
-                    <td>{{ $nilai->mataKuliah->kode_mk }}</td>
-                    <td>{{ $nilai->mataKuliah->nama_mk }}</td>
-                    <td class="center">{{ $nilai->mataKuliah->sks }}</td>
-                    <td class="center">{{ number_format($nilai->indeks ?? 0, 2) }}</td>
-                    <td class="center">{{ number_format($nilai->nilai_tugas, 2) }}</td>
-                    <td class="center">{{ number_format($nilai->nilai_uts, 2) }}</td>
-                    <td class="center">{{ number_format($nilai->nilai_uas, 2) }}</td>
+                    <td>{{ $nilai->mataKuliah->kode_mk ?? '-' }}</td>
+                    <td>{{ $nilai->mataKuliah->nama_mk ?? '-' }}</td>
+                    <td class="center">{{ $nilai->mataKuliah->sks ?? 0 }}</td>
+                    <td class="center">{{ number_format($nilai->nilai_tugas, 1) }}</td>
+                    <td class="center">{{ number_format($nilai->nilai_uts, 1) }}</td>
+                    <td class="center">{{ number_format($nilai->nilai_uas, 1) }}</td>
                     <td class="center"><strong>{{ number_format($nilai->nilai_akhir, 2) }}</strong></td>
-                    <td class="center">{{ $nilai->grade }}</td>
+                    <td class="center"><strong>{{ $nilai->grade }}</strong></td>
+                    <td class="center">{{ number_format($nilai->indeks ?? 0, 2) }}</td>
                 </tr>
             @empty
-                <tr>
-                    <td colspan="10" style="text-align:center;padding:16px;">Belum ada data nilai.</td>
-                </tr>
+                <tr><td colspan="10" class="center">Belum ada data nilai pada semester ini.</td></tr>
             @endforelse
         </tbody>
     </table>
 
     <div class="summary">
-        <p><strong>IP Semester  :</strong> {{ number_format($ip ?? 0, 2) }}</p>
-        <p><strong>Total SKS    :</strong> {{ $totalSks ?? $nilais->sum(fn ($n) => $n->mataKuliah->sks) }}</p>
+        <p><strong>Total SKS Semester:</strong> {{ $totalSks ?? 0 }} SKS</p>
+        <p><strong>Indeks Prestasi Semester (IPS):</strong> {{ number_format($ip ?? 0, 2) }}</p>
     </div>
 
     <div class="footer">
-        <p>Diterbitkan oleh Sistem SIMAK &mdash; {{ now()->translatedFormat('d F Y') }}</p>
+        <p>Dicetak oleh SIMAK pada {{ now()->translatedFormat('d F Y H:i') }}</p>
     </div>
-
 </body>
 </html>

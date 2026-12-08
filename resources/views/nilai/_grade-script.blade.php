@@ -1,8 +1,3 @@
-{{--
-    Partial: nilai/_grade-script.blade.php
-    Dipakai di create.blade.php dan edit.blade.php.
-    Ekspos fungsi updateGradePreview() secara global.
---}}
 <script>
 const GRADE_TABLE = [
     { min: 86, grade: 'A',  indeks: 4.00 },
@@ -21,19 +16,26 @@ function getGradeInfo(nilai) {
 }
 
 function updateGradePreview() {
-    const tugas = parseFloat(document.getElementById('nilaiTugas')?.value) || 0;
-    const uts   = parseFloat(document.getElementById('nilaiUts')?.value)   || 0;
-    const uas   = parseFloat(document.getElementById('nilaiUas')?.value)   || 0;
+    const tugas = parseFloat(document.getElementById('nilai_tugas')?.value) || 0;
+    const uts   = parseFloat(document.getElementById('nilai_uts')?.value)   || 0;
+    const uas   = parseFloat(document.getElementById('nilai_uas')?.value)   || 0;
 
     const nilaiAkhir = (0.20 * tugas) + (0.30 * uts) + (0.50 * uas);
     const { grade, indeks } = getGradeInfo(nilaiAkhir);
 
-    document.getElementById('nilaiAkhir').textContent  = nilaiAkhir.toFixed(2);
-    document.getElementById('gradePreview').textContent = grade;
-    document.getElementById('indeksPreview').textContent = indeks.toFixed(2);
+    const akhirEl = document.getElementById('nilaiAkhir');
+    const gradeEl = document.getElementById('gradePreview');
+    const indeksEl = document.getElementById('indeksPreview');
+
+    if (akhirEl) akhirEl.textContent = nilaiAkhir.toFixed(2);
+    if (gradeEl) gradeEl.textContent = grade;
+    if (indeksEl) indeksEl.textContent = indeks.toFixed(2);
 }
 
-['nilaiTugas', 'nilaiUts', 'nilaiUas'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', updateGradePreview);
+document.addEventListener('DOMContentLoaded', () => {
+    ['nilai_tugas', 'nilai_uts', 'nilai_uas'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', updateGradePreview);
+    });
+    updateGradePreview();
 });
 </script>

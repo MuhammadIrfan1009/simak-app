@@ -1,519 +1,202 @@
 <x-guest-layout>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');
+    <div class="min-h-screen flex flex-col lg:flex-row bg-white">
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            min-height: 100vh;
-            background: #fff;
-            display: flex;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        /* ── LEFT PANEL ── */
-        .lp {
-            width: 420px;
-            flex-shrink: 0;
-            background: #1E1B3A;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .lp-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%; height: 100%;
-        }
-
-        .lp-content {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-            padding: 2.5rem 2.25rem;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-        }
-
-        .brand-icon {
-            width: 40px; height: 40px;
-            background: #4F46C8;
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .brand-name {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #fff;
-            letter-spacing: 0.06em;
-        }
-
-        .brand-sub {
-            font-size: 0.62rem;
-            color: rgba(255,255,255,0.35);
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            margin-top: 1px;
-        }
-
-        .lp-middle {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 2rem 0;
-        }
-
-        .lp-tagline {
-            font-size: 1.6rem;
-            font-weight: 600;
-            color: #fff;
-            line-height: 1.35;
-            letter-spacing: -0.01em;
-            max-width: 240px;
-        }
-
-        .lp-tagline span {
-            color: #7C6FF7;
-        }
-
-        .lp-desc {
-            font-size: 0.82rem;
-            color: rgba(255,255,255,0.38);
-            line-height: 1.65;
-            margin-top: 1rem;
-            max-width: 220px;
-        }
-
-        .lp-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 2rem;
-        }
-
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 99px;
-            font-size: 0.72rem;
-            font-weight: 500;
-            border: 1px solid rgba(255,255,255,0.1);
-            color: rgba(255,255,255,0.55);
-            background: rgba(255,255,255,0.05);
-        }
-
-        .pill-dot {
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .lp-footer {
-            font-size: 0.68rem;
-            color: rgba(255,255,255,0.2);
-            letter-spacing: 0.04em;
-        }
-
-        /* ── RIGHT PANEL ── */
-        .rp {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: #fff;
-            padding: 2.5rem 2rem;
-        }
-
-        .form-box {
-            width: 100%;
-            max-width: 380px;
-        }
-
-        .form-eyebrow {
-            font-size: 0.68rem;
-            font-weight: 600;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: #4F46C8;
-            margin-bottom: 8px;
-        }
-
-        .form-title {
-            font-size: 1.6rem;
-            font-weight: 600;
-            color: #1E1B3A;
-            line-height: 1.2;
-        }
-
-        .form-sub {
-            font-size: 0.82rem;
-            color: #9CA3AF;
-            margin-top: 6px;
-            margin-bottom: 2rem;
-        }
-
-        .field { margin-bottom: 1rem; }
-
-        .field label {
-            display: block;
-            font-size: 0.75rem;
-            font-weight: 500;
-            color: #374151;
-            margin-bottom: 6px;
-        }
-
-        .iw { position: relative; }
-
-        .ico {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #C4C9D4;
-            pointer-events: none;
-            display: flex;
-            align-items: center;
-        }
-
-        .field input[type=email],
-        .field input[type=password],
-        #password {
-            width: 100%;
-            padding: 11px 12px 11px 38px;
-            border: 1.5px solid #EAECF0;
-            border-radius: 10px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.875rem;
-            color: #1E1B3A;
-            background: #FAFAFA;
-            outline: none;
-            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-            -webkit-appearance: none;
-        }
-
-        /* Padding kanan untuk tombol mata */
-        #password { padding-right: 40px; }
-
-        .eye-btn {
-            position: absolute;
-            right: 11px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: #C4C9D4;
-            display: flex;
-            align-items: center;
-            padding: 2px;
-            border-radius: 4px;
-            transition: color 0.15s;
-            line-height: 0;
-            z-index: 2;
-        }
-
-        .eye-btn:hover { color: #4F46C8; }
-
-        .field input:focus {
-            border-color: #4F46C8;
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(79,70,200,0.1);
-        }
-
-        .field input::placeholder { color: #D1D5DB; }
-
-        .field-error {
-            font-size: 0.73rem;
-            color: #EF4444;
-            margin-top: 4px;
-        }
-
-        .row-mid {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 0.25rem 0 1.5rem;
-        }
-
-        .ck-label {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 0.8rem;
-            color: #6B7280;
-            cursor: pointer;
-        }
-
-        .ck-label input[type=checkbox] {
-            appearance: none;
-            -webkit-appearance: none;
-            width: 16px; height: 16px;
-            border: 1.5px solid #D1D5DB;
-            border-radius: 4px;
-            background: #fff;
-            cursor: pointer;
-            position: relative;
-            flex-shrink: 0;
-            transition: all 0.15s;
-        }
-
-        .ck-label input[type=checkbox]:checked {
-            background: #4F46C8;
-            border-color: #4F46C8;
-        }
-
-        .ck-label input[type=checkbox]:checked::after {
-            content: '';
-            position: absolute;
-            left: 4px; top: 1px;
-            width: 5px; height: 9px;
-            border: 1.5px solid #fff;
-            border-left: none; border-top: none;
-            transform: rotate(45deg);
-        }
-
-        .forgot {
-            font-size: 0.78rem;
-            font-weight: 500;
-            color: #4F46C8;
-            text-decoration: none;
-            transition: color 0.15s;
-        }
-
-        .forgot:hover { color: #3730A3; }
-
-        .btn-login {
-            width: 100%;
-            padding: 12px;
-            background: #4F46C8;
-            border: none;
-            border-radius: 10px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: #fff;
-            cursor: pointer;
-            letter-spacing: 0.02em;
-            transition: background 0.2s, transform 0.1s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-login:hover { background: #3730A3; }
-        .btn-login:active { transform: scale(0.99); }
-
-        .status-ok {
-            background: #ECFDF5;
-            border: 1px solid #6EE7B7;
-            color: #065F46;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 0.8rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .form-footer {
-            margin-top: 1.5rem;
-            text-align: center;
-            font-size: 0.75rem;
-            color: #C4C9D4;
-        }
-
-        @media (max-width: 700px) { .lp { display: none; } }
-
-    </style>
-
-    <div style="display:flex;min-height:100vh;width:100%;">
-
-        <!-- LEFT -->
-        <div class="lp">
-            <!-- Abstract geometric SVG background -->
-            <svg class="lp-svg" viewBox="0 0 420 700" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-                <!-- Hexagon grid pattern -->
+        {{-- Left Brand Panel (Desktop) --}}
+        <div class="hidden lg:flex lg:w-[440px] shrink-0 bg-[#15132B] text-white flex-col justify-between p-10 relative overflow-hidden">
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-60" viewBox="0 0 440 760" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
                 <defs>
                     <pattern id="hex" x="0" y="0" width="60" height="52" patternUnits="userSpaceOnUse">
-                        <polygon points="30,2 58,17 58,47 30,62 2,47 2,17" fill="none" stroke="rgba(255,255,255,0.055)" stroke-width="1"/>
+                        <polygon points="30,2 58,17 58,47 30,62 2,47 2,17" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
                     </pattern>
                 </defs>
-                <rect width="420" height="700" fill="url(#hex)"/>
-
-                <!-- Large circle accent top-right -->
-                <circle cx="370" cy="80" r="120" fill="none" stroke="rgba(124,111,247,0.18)" stroke-width="1"/>
-                <circle cx="370" cy="80" r="80" fill="none" stroke="rgba(124,111,247,0.12)" stroke-width="1"/>
-                <circle cx="370" cy="80" r="40" fill="rgba(124,111,247,0.1)" stroke="none"/>
-
-                <!-- Teal accent bottom-left -->
-                <circle cx="30" cy="620" r="100" fill="none" stroke="rgba(29,158,117,0.15)" stroke-width="1"/>
-                <circle cx="30" cy="620" r="55" fill="rgba(29,158,117,0.07)" stroke="none"/>
-
-                <!-- Diagonal line cluster -->
-                <line x1="0" y1="200" x2="420" y2="420" stroke="rgba(124,111,247,0.08)" stroke-width="1"/>
-                <line x1="0" y1="240" x2="420" y2="460" stroke="rgba(124,111,247,0.06)" stroke-width="1"/>
-                <line x1="0" y1="280" x2="420" y2="500" stroke="rgba(124,111,247,0.04)" stroke-width="1"/>
-
-                <!-- Small accent dots -->
-                <circle cx="80" cy="160" r="3" fill="rgba(124,111,247,0.5)"/>
-                <circle cx="200" cy="310" r="2" fill="rgba(29,158,117,0.6)"/>
-                <circle cx="340" cy="480" r="3" fill="rgba(124,111,247,0.4)"/>
-                <circle cx="120" cy="540" r="2" fill="rgba(29,158,117,0.4)"/>
-
-                <!-- Corner bracket top-left -->
-                <path d="M20,20 L20,50" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none"/>
-                <path d="M20,20 L50,20" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none"/>
-
-                <!-- Corner bracket bottom-right -->
-                <path d="M400,680 L400,650" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" fill="none"/>
-                <path d="M400,680 L370,680" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" fill="none"/>
+                <rect width="440" height="760" fill="url(#hex)"/>
+                <circle cx="380" cy="90" r="140" fill="none" stroke="rgba(129,140,248,0.2)" stroke-width="1"/>
+                <circle cx="380" cy="90" r="85" fill="rgba(99,102,241,0.12)"/>
+                <circle cx="40" cy="680" r="120" fill="none" stroke="rgba(16,185,129,0.18)" stroke-width="1"/>
+                <circle cx="40" cy="680" r="65" fill="rgba(16,185,129,0.08)"/>
             </svg>
 
-            <div class="lp-content">
-                <!-- Brand -->
-                <div class="brand">
-                    <div class="brand-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="relative z-10 flex items-center gap-3">
+                <div class="h-11 w-11 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+                    <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-lg font-extrabold tracking-wider">SIMAK</div>
+                    <div class="text-[11px] uppercase tracking-[0.2em] text-indigo-300/70 font-semibold">Portal Akademik Terpadu</div>
+                </div>
+            </div>
+
+            <div class="relative z-10 my-auto py-8">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-indigo-200 border border-white/10 mb-5">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                    Mahasiswa · Dosen · Staf Akademik
+                </span>
+                <h2 class="text-3xl font-extrabold leading-tight tracking-tight">
+                    Kelola aktivitas akademik dalam <span class="text-indigo-400">satu portal</span>.
+                </h2>
+                <p class="text-sm text-slate-300/75 leading-relaxed mt-4 max-w-xs">
+                    Akses KRS online, jadwal perkuliahan, presensi kehadiran, penilaian, hingga cetak KHS dan transkrip akademik dengan mudah.
+                </p>
+
+                <div class="flex flex-wrap gap-2 mt-7">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/10 text-slate-200">
+                        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>KRS Online
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/10 text-slate-200">
+                        <span class="h-2 w-2 rounded-full bg-indigo-400"></span>Jadwal & Presensi
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/10 text-slate-200">
+                        <span class="h-2 w-2 rounded-full bg-amber-400"></span>KHS & Transkrip PDF
+                    </span>
+                </div>
+            </div>
+
+            <div class="relative z-10 text-xs text-slate-400/70">
+                &copy; {{ date('Y') }} SIMAK · Sistem Informasi Manajemen Akademik
+            </div>
+        </div>
+
+        {{-- Right / Mobile Form Panel --}}
+        <div class="flex-1 flex flex-col justify-between bg-slate-50 lg:bg-white">
+
+            {{-- Compact Brand Banner on Mobile/Tablet --}}
+            <div class="lg:hidden bg-[#15132B] text-white px-6 pt-8 pb-10 rounded-b-3xl shadow-lg relative overflow-hidden">
+                <div class="flex items-center gap-3 relative z-10">
+                    <div class="h-10 w-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-600/30">
+                        <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
                             <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                         </svg>
                     </div>
                     <div>
-                        <div class="brand-name">SIMAK</div>
-                        <div class="brand-sub">Academic Portal</div>
+                        <div class="text-base font-extrabold tracking-wider">SIMAK</div>
+                        <div class="text-[10px] uppercase tracking-[0.18em] text-indigo-300/80 font-semibold">Portal Akademik</div>
                     </div>
                 </div>
+                <p class="mt-4 text-sm text-slate-300/90 leading-relaxed relative z-10">
+                    Masuk untuk mengakses KRS, jadwal kuliah, presensi, dan nilai akademik Anda.
+                </p>
+            </div>
 
-                <!-- Center text -->
-                <div class="lp-middle">
-                    <div class="lp-tagline">
-                        Manage academics<br>with <span>more precision</span>
-                    </div>
-                    <p class="lp-desc">
-                        One platform for student data, schedules, grades, and academic records — all in one place.
+            {{-- Form Container --}}
+            <div class="flex-1 flex items-center justify-center px-5 py-8 sm:px-8">
+                <div class="w-full max-w-md bg-white lg:bg-transparent p-6 sm:p-8 lg:p-0 rounded-2xl shadow-sm lg:shadow-none border border-slate-200/70 lg:border-0 -mt-12 lg:mt-0 relative z-20">
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 mb-2">Selamat Datang</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Masuk ke SIMAK</h1>
+                    <p class="text-sm text-slate-500 mt-1.5 mb-7">
+                        Gunakan email akun kampus Anda (Mahasiswa, Dosen, atau Staf Akademik).
                     </p>
-                    <div class="lp-pills">
-                        <div class="pill">
-                            <div class="pill-dot" style="background:#1D9E75;"></div>
-                            Student Data
+
+                    @if (session('status'))
+                        <div class="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+                            {{ session('status') }}
                         </div>
-                        <div class="pill">
-                            <div class="pill-dot" style="background:#7C6FF7;"></div>
-                            Grade Entry
+                    @endif
+
+                    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                        @csrf
+
+                        <div>
+                            <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email Akun</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                                    <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                                    </svg>
+                                </span>
+                                <input id="email" type="email" name="email" value="{{ old('email') }}"
+                                       placeholder="nama@kampus.ac.id" required autofocus autocomplete="username"
+                                       class="w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15 outline-none text-base sm:text-sm text-slate-900 placeholder:text-slate-400 transition"/>
+                            </div>
+                            @error('email')
+                                <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                            @enderror
                         </div>
-                        <div class="pill">
-                            <div class="pill-dot" style="background:#A78BFA;"></div>
-                            Reports & Recap
+
+                        <div>
+                            <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                                    <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                        <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                    </svg>
+                                </span>
+                                <input id="password" type="password" name="password"
+                                       placeholder="Masukkan kata sandi" required autocomplete="current-password"
+                                       class="w-full min-h-[46px] pl-10 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15 outline-none text-base sm:text-sm text-slate-900 placeholder:text-slate-400 transition"/>
+                                <button type="button" id="togglePassword" aria-label="Tampilkan kata sandi"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg cursor-pointer">
+                                    <svg id="eyeShow" class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    <svg id="eyeHide" class="h-4.5 w-4.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                                        <line x1="1" y1="1" x2="23" y2="23"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            @error('password')
+                                <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                            @enderror
                         </div>
-                    </div>
+
+                        <div class="flex items-center justify-between pt-1 pb-2">
+                            <label for="remember_me" class="inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
+                                <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                <span>Ingat saya</span>
+                            </label>
+                            @if (Route::has('password.request'))
+                                <a href="{{ route('password.request') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+                                    Lupa kata sandi?
+                                </a>
+                            @endif
+                        </div>
+
+                        <button type="submit"
+                                class="w-full min-h-[46px] px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition cursor-pointer">
+                            <span>Masuk ke Portal</span>
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </form>
+
+                    @if (Route::has('register'))
+                        <p class="mt-6 text-center text-sm text-slate-500">
+                            Belum memiliki akun?
+                            <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-700">Daftar di sini</a>
+                        </p>
+                    @endif
+
+                    <p class="mt-4 text-center text-xs text-slate-400">
+                        Mengalami kendala akses? Hubungi Bagian Administrasi Akademik kampus Anda.
+                    </p>
                 </div>
+            </div>
 
-                <div class="lp-footer">© {{ date('Y') }} SIMAK · Academic Information System</div>
+            <div class="lg:hidden py-4 text-center text-xs text-slate-400">
+                &copy; {{ date('Y') }} SIMAK · Portal Akademik
             </div>
         </div>
-
-        <!-- RIGHT -->
-        <div class="rp">
-            <div class="form-box">
-                <div class="form-eyebrow">Welcome back</div>
-                <div class="form-title">Sign in to your account</div>
-                <p class="form-sub">Enter your credentials to continue</p>
-
-                @if (session('status'))
-                    <div class="status-ok">{{ session('status') }}</div>
-                @endif
-
-                <form method="POST" action="{{ route('login') }}">
-                    @csrf
-
-                    <div class="field">
-                        <label for="email">Email</label>
-                        <div class="iw">
-                            <span class="ico">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                                </svg>
-                            </span>
-                            <input id="email" type="email" name="email" value="{{ old('email') }}"
-                                placeholder="admin@simak.ac.id" required autofocus autocomplete="username"/>
-                        </div>
-                        @error('email')<p class="field-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div class="field">
-                        <label for="password">Password</label>
-                        <div class="iw">
-                            <span class="ico">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="11" width="18" height="11" rx="2"/>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                                </svg>
-                            </span>
-                            <input id="password" type="password" name="password"
-                                placeholder="••••••••" required autocomplete="current-password"/>
-                            <button type="button" class="eye-btn" id="togglePassword" aria-label="Tampilkan password">
-                                <svg id="eyeShow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                </svg>
-                                <svg id="eyeHide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-                                    <line x1="1" y1="1" x2="23" y2="23"/>
-                                </svg>
-                            </button>
-                        </div>
-                        @error('password')<p class="field-error">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div class="row-mid">
-                        <label class="ck-label" for="remember_me">
-                            <input id="remember_me" type="checkbox" name="remember">
-                            <span>Remember me</span>
-                        </label>
-                        @if (Route::has('password.request'))
-                            <a class="forgot" href="{{ route('password.request') }}">Forgot password?</a>
-                        @endif
-                    </div>
-
-                    <button type="submit" class="btn-login">
-                        <span>Sign in</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14M12 5l7 7-7 7"/>
-                        </svg>
-                    </button>
-                </form>
-
-                <p class="form-footer">Contact your administrator if you are having trouble signing in.</p>
-            </div>
-        </div>
-
     </div>
 
     <script>
-        const pwInput  = document.getElementById('password');
-        const eyeShow  = document.getElementById('eyeShow');
-        const eyeHide  = document.getElementById('eyeHide');
+        const pwInput = document.getElementById('password');
+        const eyeShow = document.getElementById('eyeShow');
+        const eyeHide = document.getElementById('eyeHide');
 
         document.getElementById('togglePassword').addEventListener('click', function () {
             const visible = pwInput.type === 'text';
-            pwInput.type       = visible ? 'password' : 'text';
-            eyeShow.style.display = visible ? ''     : 'none';
-            eyeHide.style.display = visible ? 'none' : '';
-            this.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
+            pwInput.type = visible ? 'password' : 'text';
+            eyeShow.classList.toggle('hidden', !visible);
+            eyeHide.classList.toggle('hidden', visible);
+            this.setAttribute('aria-label', visible ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi');
         });
     </script>
 </x-guest-layout>

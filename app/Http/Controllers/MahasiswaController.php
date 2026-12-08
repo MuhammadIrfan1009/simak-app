@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mahasiswa;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class MahasiswaController extends Controller
 {
@@ -19,29 +22,48 @@ class MahasiswaController extends Controller
 
     private function mahasiswaIsTaughtByCurrentDosen(Mahasiswa $mahasiswa): bool
     {
-        return $mahasiswa->nilais()
-            ->whereHas('mataKuliah', fn($query) => $query->where('user_id', auth()->id()))
+        $teachesViaNilai = $mahasiswa->nilais()
+            ->whereHas('mataKuliah', fn ($query) => $query->where('user_id', auth()->id()))
             ->exists();
+
+        $teachesViaKrs = $mahasiswa->krs()
+            ->where('status', 'disetujui')
+            ->whereHas('details.mataKuliah', fn ($query) => $query->where('user_id', auth()->id()))
+            ->exists();
+
+        $isDosenPa = $mahasiswa->dosen_pa_id === auth()->id();
+
+        return $teachesViaNilai || $teachesViaKrs || $isDosenPa;
     }
 
     public function index(Request $request)
     {
-        $query = Mahasiswa::query();
+        $query = Mahasiswa::with('dosenPa');
         $perPage = in_array((int) $request->get('per_page', 10), [10, 50, 100], true) ? (int) $request->get('per_page', 10) : 10;
-        $sortBy = in_array($request->get('sort'), ['nim', 'nama', 'email', 'jurusan', 'angkatan'], true) ? $request->get('sort') : 'nama';
+        $sortBy = in_array($request->get('sort'), ['nim', 'nama', 'email', 'jurusan', 'angkatan', 'status'], true) ? $request->get('sort') : 'nama';
         $sortDirection = $request->get('direction') === 'desc' ? 'desc' : 'asc';
 
         if (auth()->user()->isDosen()) {
-            $query->whereHas('nilais.mataKuliah', fn($subQuery) =>
-                $subQuery->where('user_id', auth()->id())
-            );
+            $query->where(function ($q) {
+                $q->where('dosen_pa_id', auth()->id())
+                    ->orWhereHas('nilais.mataKuliah', fn ($sub) => $sub->where('user_id', auth()->id()))
+                    ->orWhereHas('krs', fn ($sub) => $sub->where('status', 'disetujui')
+                        ->whereHas('details.mataKuliah', fn ($mk) => $mk->where('user_id', auth()->id())));
+            });
         } elseif (auth()->user()->isMahasiswa()) {
             $current = $this->currentMahasiswa();
             if (! $current) {
                 abort(403, 'Mahasiswa tidak ditemukan.');
             }
-
             $query->where('id', $current->id);
+        }
+
+        if ($request->filled('jurusan')) {
+            $query->where('jurusan', $request->jurusan);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
         }
 
         if ($request->filled('q')) {
@@ -62,7 +84,9 @@ class MahasiswaController extends Controller
     public function create()
     {
         abort_unless(auth()->user()->isAdmin(), 403);
-        return view('mahasiswa.create');
+        $dosens = User::where('role', 'dosen')->orderBy('name')->get();
+
+        return view('mahasiswa.create', compact('dosens'));
     }
 
     public function store(Request $request)
@@ -70,29 +94,57 @@ class MahasiswaController extends Controller
         abort_unless(auth()->user()->isAdmin(), 403);
 
         $validated = $request->validate([
-            'nim' => 'required|string|unique:mahasiswas',
+            'nim' => 'required|string|max:30|unique:mahasiswas,nim',
             'nama' => 'required|string|max:255',
-            'email' => 'required|email|unique:mahasiswas',
+            'email' => 'required|email|unique:mahasiswas,email',
             'jurusan' => 'required|in:Informatika,Sistem Informasi,Teknik Komputer',
-            'angkatan' => 'required|string',
+            'angkatan' => 'required|string|max:10',
+            'status' => 'nullable|in:aktif,cuti,lulus,nonaktif',
+            'semester_berjalan' => 'nullable|integer|min:1|max:14',
+            'dosen_pa_id' => 'nullable|exists:users,id',
             'alamat' => 'nullable|string',
-            'no_telepon' => 'nullable|string',
+            'no_telepon' => 'nullable|string|max:30',
+            'password' => 'nullable|string|min:6',
         ]);
 
-        Mahasiswa::create($validated);
+        DB::transaction(function () use ($validated, $request) {
+            Mahasiswa::create([
+                'nim' => $validated['nim'],
+                'nama' => $validated['nama'],
+                'email' => $validated['email'],
+                'jurusan' => $validated['jurusan'],
+                'angkatan' => $validated['angkatan'],
+                'status' => $validated['status'] ?? 'aktif',
+                'semester_berjalan' => $validated['semester_berjalan'] ?? 1,
+                'dosen_pa_id' => $validated['dosen_pa_id'] ?? null,
+                'alamat' => $validated['alamat'] ?? null,
+                'no_telepon' => $validated['no_telepon'] ?? null,
+            ]);
+
+            if ($request->boolean('buat_akun', true) && ! User::where('email', $validated['email'])->exists()) {
+                User::create([
+                    'name' => $validated['nama'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make(! empty($validated['password']) ? $validated['password'] : 'password'),
+                    'role' => 'mahasiswa',
+                ]);
+            }
+        });
 
         return redirect()->route('mahasiswa.index')
-                       ->with('success', 'Mahasiswa berhasil ditambahkan');
+            ->with('success', 'Mahasiswa berhasil ditambahkan');
     }
 
     public function show(Request $request, Mahasiswa $mahasiswa)
     {
+        $mahasiswa->load('dosenPa');
+
         if (auth()->user()->isDosen()) {
             if (! $this->mahasiswaIsTaughtByCurrentDosen($mahasiswa)) {
                 abort(403, 'Unauthorized');
             }
 
-            $mahasiswa->load(['nilais' => fn($query) => $query->whereHas('mataKuliah', fn($q) => $q->where('user_id', auth()->id()))->with('mataKuliah')]);
+            $mahasiswa->load(['nilais' => fn ($query) => $query->whereHas('mataKuliah', fn ($q) => $q->where('user_id', auth()->id()))->with('mataKuliah')]);
         } elseif (auth()->user()->isMahasiswa()) {
             $current = $this->currentMahasiswa();
             if (! $current || $current->id !== $mahasiswa->id) {
@@ -144,7 +196,9 @@ class MahasiswaController extends Controller
     public function edit(Mahasiswa $mahasiswa)
     {
         abort_unless(auth()->user()->isAdmin(), 403);
-        return view('mahasiswa.edit', compact('mahasiswa'));
+        $dosens = User::where('role', 'dosen')->orderBy('name')->get();
+
+        return view('mahasiswa.edit', compact('mahasiswa', 'dosens'));
     }
 
     public function update(Request $request, Mahasiswa $mahasiswa)
@@ -152,19 +206,35 @@ class MahasiswaController extends Controller
         abort_unless(auth()->user()->isAdmin(), 403);
 
         $validated = $request->validate([
-            'nim' => 'required|string|unique:mahasiswas,nim,' . $mahasiswa->id,
+            'nim' => 'required|string|max:30|unique:mahasiswas,nim,' . $mahasiswa->id,
             'nama' => 'required|string|max:255',
             'email' => 'required|email|unique:mahasiswas,email,' . $mahasiswa->id,
             'jurusan' => 'required|in:Informatika,Sistem Informasi,Teknik Komputer',
-            'angkatan' => 'required|string',
+            'angkatan' => 'required|string|max:10',
+            'status' => 'nullable|in:aktif,cuti,lulus,nonaktif',
+            'semester_berjalan' => 'nullable|integer|min:1|max:14',
+            'dosen_pa_id' => 'nullable|exists:users,id',
             'alamat' => 'nullable|string',
-            'no_telepon' => 'nullable|string',
+            'no_telepon' => 'nullable|string|max:30',
         ]);
 
-        $mahasiswa->update($validated);
+        $oldEmail = $mahasiswa->email;
+        $mahasiswa->update([
+            ...$validated,
+            'status' => $validated['status'] ?? $mahasiswa->status ?? 'aktif',
+            'semester_berjalan' => $validated['semester_berjalan'] ?? $mahasiswa->semester_berjalan ?? 1,
+        ]);
+
+        $linkedUser = User::where('email', $oldEmail)->where('role', 'mahasiswa')->first();
+        if ($linkedUser) {
+            $linkedUser->update([
+                'name' => $validated['nama'],
+                'email' => $validated['email'],
+            ]);
+        }
 
         return redirect()->route('mahasiswa.show', $mahasiswa)
-                       ->with('success', 'Mahasiswa berhasil diperbarui');
+            ->with('success', 'Mahasiswa berhasil diperbarui');
     }
 
     public function destroy(Mahasiswa $mahasiswa)
@@ -174,6 +244,6 @@ class MahasiswaController extends Controller
         $mahasiswa->forceDelete();
 
         return redirect()->route('mahasiswa.index')
-                       ->with('success', 'Mahasiswa berhasil dihapus');
+            ->with('success', 'Mahasiswa berhasil dihapus');
     }
 }

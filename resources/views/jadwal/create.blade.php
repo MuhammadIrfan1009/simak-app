@@ -1,68 +1,70 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-12">
+<div class="py-6 sm:py-10">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <x-page-header
-            title="Tambah Jadwal"
-            subtitle="Tambahkan jadwal kelas baru."
+            title="Tambah Jadwal Kuliah"
+            subtitle="Sistem otomatis memeriksa bentrok ruangan dan jadwal dosen."
             color="indigo"
             :paths="['M12 5v14M5 12h14']"
         >
-            <a href="{{ route('jadwal.index') }}" class="btn btn-secondary inline-flex items-center gap-2">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19 3 12l7-7M3 12h18"/>
-                </svg>
-                Kembali
-            </a>
+            <a href="{{ route('jadwal.index') }}" class="btn btn-secondary">Kembali</a>
         </x-page-header>
 
         @if ($errors->any())
-            <x-alert type="error" class="mb-6">
-                <ul class="list-disc pl-4 space-y-0.5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </x-alert>
+            <div class="mb-5">
+                <x-alert type="error">
+                    <ul class="list-disc pl-4 space-y-0.5">
+                        @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                    </ul>
+                </x-alert>
+            </div>
         @endif
 
-        <form action="{{ route('jadwal.store') }}" method="POST" class="card">
+        <form action="{{ route('jadwal.store') }}" method="POST" class="card space-y-5">
             @csrf
 
-            <div class="grid gap-6">
-                <x-form-field
-                    name="mata_kuliah_id"
-                    label="Mata Kuliah"
-                    type="select"
-                    :value="old('mata_kuliah_id')"
-                    :options="$mataKuliahs->mapWithKeys(fn($mk) => [$mk->id => $mk->kode_mk . ' - ' . $mk->nama_mk])->toArray()"
-                    required
-                />
+            <x-form-field
+                name="mata_kuliah_id"
+                label="Mata Kuliah"
+                type="select"
+                :value="old('mata_kuliah_id')"
+                :options="$mataKuliahs->mapWithKeys(fn($mk) => [$mk->id => $mk->kode_mk . ' - ' . $mk->nama_mk . ' (' . ($mk->dosen->name ?? '-') . ')'])->toArray()"
+                required
+            />
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <x-form-field
                     name="hari"
                     label="Hari"
                     type="select"
                     :value="old('hari')"
-                    :options="collect(['Senin','Selasa','Rabu','Kamis','Jumat'])->combine(['Senin','Selasa','Rabu','Kamis','Jumat'])->toArray()"
+                    :options="['Senin' => 'Senin', 'Selasa' => 'Selasa', 'Rabu' => 'Rabu', 'Kamis' => 'Kamis', 'Jumat' => 'Jumat']"
                     required
                 />
-
-                <x-form-field name="jam_mulai"   label="Jam Mulai"   type="time" :value="old('jam_mulai')"   required />
-                <x-form-field name="jam_selesai" label="Jam Selesai" type="time" :value="old('jam_selesai')" required />
-                <x-form-field name="ruangan"     label="Ruangan"     :value="old('ruangan')"
-                              placeholder="Contoh: R1.101" required />
+                <x-form-field name="kelas" label="Kelas" :value="old('kelas', 'A')" placeholder="A" required />
             </div>
 
-            <div class="mt-8 flex gap-4">
-                <button type="submit" class="btn btn-primary inline-flex items-center gap-2">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                    Simpan
-                </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <x-form-field name="jam_mulai" label="Jam Mulai" type="time" :value="old('jam_mulai')" required />
+                <x-form-field name="jam_selesai" label="Jam Selesai" type="time" :value="old('jam_selesai')" required />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <x-form-field name="ruangan" label="Ruangan" :value="old('ruangan')" placeholder="Contoh: Ruang A101" required />
+                <x-form-field
+                    name="tahun_akademik_id"
+                    label="Tahun Akademik"
+                    type="select"
+                    :value="old('tahun_akademik_id', $tahunAkademiks->firstWhere('is_active', true)?->id)"
+                    :options="$tahunAkademiks->mapWithKeys(fn($ta) => [$ta->id => $ta->nama])->toArray()"
+                />
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button type="submit" class="btn btn-primary">Simpan Jadwal</button>
                 <a href="{{ route('jadwal.index') }}" class="btn btn-secondary">Batal</a>
             </div>
         </form>
