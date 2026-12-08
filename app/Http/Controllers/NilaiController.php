@@ -73,8 +73,9 @@ class NilaiController extends Controller
 
         $mahasiswas  = Mahasiswa::orderBy('nama')->get();
         $mataKuliahs = MataKuliah::where('user_id', auth()->id())->with('dosen')->get();
+        $namaDosen   = auth()->user()->name; // ← nama dosen dari akun yang login
 
-        return view('nilai.create', compact('mahasiswas', 'mataKuliahs'));
+        return view('nilai.create', compact('mahasiswas', 'mataKuliahs', 'namaDosen'));
     }
 
     /**
